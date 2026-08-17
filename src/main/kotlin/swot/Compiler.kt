@@ -7,15 +7,14 @@ import java.io.File
  */
 
 object CompilationState {
-    val stoplist = File("lib/domains/stoplist.txt").readLines().toHashSet()
-    val domains = File("lib/domains/tlds.txt").readLines().toHashSet()
+    val stoplist = Resources.stoplist.toHashSet()
+    val domains = Resources.tlds.toHashSet()
 }
 
 fun main() {
-    val root = File("lib/domains")
-    root.walkTopDown().toList().forEach {
+    Resources.root.walkTopDown().toList().forEach {
         if (it.isFile) {
-            val parts = it.toRelativeString(root).replace('\\', '/').removeSuffix(".txt").split('/').toList()
+            val parts = Resources.domainParts(it)
             if (!checkSet(CompilationState.stoplist, parts) && !checkSet(CompilationState.domains, parts)) {
                 CompilationState.domains.add(parts.reversed().joinToString("."))
             }
